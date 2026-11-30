@@ -37,7 +37,7 @@
     "eslint-plugin-simple-import-sort": "14.0.0",
     "jsdom": "31.0.1",
     "neostandard": "0.14.1",
-    "prettier": "3.9.10",
+    "prettier": "3.10.1",
     "sass-embedded": "1.108.2",
     "typescript": "7.0.2",
     "vite": "8.3.6",
