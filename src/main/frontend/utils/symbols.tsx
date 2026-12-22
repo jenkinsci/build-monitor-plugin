@@ -90,3 +90,35 @@ export const DELETE_SYMBOL = (
     />
   </svg>
 );
+
+export const MENU_SYMBOL = (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+    <circle
+      cx="256"
+      cy="256"
+      r="45"
+      fill="none"
+      stroke="currentColor"
+      strokeMiterlimit="10"
+      strokeWidth="32"
+    />
+    <circle
+      cx="441"
+      cy="256"
+      r="45"
+      fill="none"
+      stroke="currentColor"
+      strokeMiterlimit="10"
+      strokeWidth="32"
+    />
+    <circle
+      cx="71"
+      cy="256"
+      r="45"
+      fill="none"
+      stroke="currentColor"
+      strokeMiterlimit="10"
+      strokeWidth="32"
+    />
+  </svg>
+);
