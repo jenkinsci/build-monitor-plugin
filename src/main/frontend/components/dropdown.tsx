@@ -1,6 +1,7 @@
 import Tippy, { TippyProps } from "@tippyjs/react";
 import { isValidElement, ReactElement, ReactNode, useState } from "react";
 
+import { MENU_SYMBOL } from "../utils/symbols.tsx";
 import Tooltip from "./tooltip.tsx";
 
 /**
@@ -66,11 +67,7 @@ export default function Dropdown({
           disabled={disabled}
           onClick={visible ? hide : show}
         >
-          <div className="jenkins-overflow-button__ellipsis">
-            <span />
-            <span />
-            <span />
-          </div>
+          {MENU_SYMBOL}
         </button>
       </Tippy>
     </Tooltip>

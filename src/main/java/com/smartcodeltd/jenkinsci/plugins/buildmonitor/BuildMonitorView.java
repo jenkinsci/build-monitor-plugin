@@ -67,6 +67,10 @@ public class BuildMonitorView extends ListView {
         this.title = title;
     }
 
+    public String getIconFileName() {
+        return "symbol-computer";
+    }
+
     @SuppressWarnings("unused") // used in .jelly
     public String getTitle() {
         return isGiven(title) ? title : getDisplayName();
