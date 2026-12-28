@@ -21,6 +21,10 @@ public final class BuildMonitorDescriptor extends ViewDescriptor {
         return "Build Monitor View";
     }
 
+    public String getIconClassName() {
+        return "symbol-computer";
+    }
+
     // Copy-n-paste from ListView$Descriptor as sadly we cannot inherit from that class
     @SuppressWarnings({"lgtm[jenkins/csrf]", "lgtm[jenkins/no-permission-check]"})
     public FormValidation doCheckIncludeRegex(@QueryParameter String value) {
