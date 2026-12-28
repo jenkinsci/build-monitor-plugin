@@ -39,7 +39,7 @@
     "neostandard": "0.14.2",
     "prettier": "3.10.1",
     "sass-embedded": "1.109.0",
-    "typescript": "7.0.2",
+    "typescript": "7.1.2",
     "vite": "8.4.0",
     "vite-plugin-css-injected-by-js": "5.0.3",
     "vitest": "5.1.2"
