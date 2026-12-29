@@ -36,16 +36,23 @@ public class HeadlineOfFailing implements CandidateHeadline {
     private String text(BuildViewModel lastBuild) {
         List<BuildViewModel> failedBuildsNewestToOldest = failedBuildsSince(lastBuild);
 
-        String buildsFailedSoFar =
-                Pluraliser.pluralise("%s build has failed", "%s builds have failed", failedBuildsNewestToOldest.size());
+        String summary = summaryOf(failedBuildsNewestToOldest);
 
         BuildViewModel firstFailedBuild =
                 failedBuildsNewestToOldest.isEmpty() ? lastBuild : getLast(failedBuildsNewestToOldest);
 
         return Lister.describe(
-                buildsFailedSoFar,
-                buildsFailedSoFar + " since %s committed their changes",
+                summary,
+                summary + " since %s committed their changes",
                 new LinkedList<>(responsibleFor(firstFailedBuild)));
+    }
+
+    private static String summaryOf(List<BuildViewModel> builds) {
+        int count = builds.size();
+        if (count > 0 && builds.stream().allMatch(build -> Result.UNSTABLE.equals(build.result()))) {
+            return Pluraliser.pluralise("%s build has been unstable", "%s builds have been unstable", count);
+        }
+        return Pluraliser.pluralise("%s build has failed", "%s builds have failed", count);
     }
 
     private static <T> T getLast(List<T> list) {
