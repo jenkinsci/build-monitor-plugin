@@ -7,6 +7,7 @@ import BuildNumber from "./snippets/build-number.tsx";
 import BuildTime from "./snippets/build-time.tsx";
 import Claim from "./snippets/claim.tsx";
 import Problems from "./snippets/problems.tsx";
+import Stages from "./snippets/stages.tsx";
 import Tests from "./snippets/tests.tsx";
 
 function Cell({ job }: { job: Job }) {
@@ -27,28 +28,31 @@ function Cell({ job }: { job: Job }) {
         style={{ width: job.progress + "%" }}
       />
 
-      <h2>
-        <Label
-          text={job.name}
-          style={{
-            fontSize: "1.25em",
-            fontWeight: "550",
-            color:
-              "var(--bm-contrast, color-mix(in srgb, var(--bm-cell-color), var(--text-color)))",
-          }}
-        />
-      </h2>
+      <div className={"bm-cell__body"}>
+        <h2>
+          <Label
+            text={job.name}
+            style={{
+              fontSize: "1.25em",
+              fontWeight: "550",
+              color:
+                "var(--bm-contrast, color-mix(in srgb, var(--bm-cell-color), var(--text-color)))",
+            }}
+          />
+        </h2>
 
-      {job.headline && !job.claim?.active && <Label text={job.headline} />}
+        {job.headline && !job.claim?.active && <Label text={job.headline} />}
 
-      {job.lastCompletedBuild.description && (
-        <Label text={job.lastCompletedBuild.description} />
-      )}
+        {job.lastCompletedBuild.description && (
+          <Label text={job.lastCompletedBuild.description} />
+        )}
 
-      <Claim job={job} />
-      <Problems job={job} />
-      <Tests job={job} />
-      <Badges job={job} />
+        <Claim job={job} />
+        <Stages job={job} />
+        <Problems job={job} />
+        <Tests job={job} />
+        <Badges job={job} />
+      </div>
 
       <div className={"bm-cell__details"}>
         <BuildNumber job={job} />

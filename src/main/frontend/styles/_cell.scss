@@ -1,18 +1,18 @@
-$cell-padding: 1rem;
+// In em, so that the space around the text grows and shrinks with the text size
+$cell-padding: 0.65em;
 
 .bm-cell {
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
   flex-direction: column;
-  gap: 0.75em;
+  gap: 0.5em;
+  min-width: 0;
   border: none;
   appearance: none;
   background: none;
   cursor: pointer;
   text-decoration: none !important;
-  border-radius: 1rem;
+  border-radius: min(1rem, #{$cell-padding});
   font-size: 1.5em;
   font-weight: 450 !important;
   padding: $cell-padding;
@@ -45,6 +45,7 @@ $cell-padding: 1rem;
 
   h2 {
     margin: 0;
+    text-wrap: balance;
   }
 
   &::after {
@@ -126,14 +127,28 @@ $cell-padding: 1rem;
     z-index: 10;
   }
 
+  // The job name and what happened to its build, centred in the space left above the details
+  &__body {
+    flex: 1 1 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75em;
+    min-height: 0;
+    // Long names wrap anywhere, not only at hyphens, rather than running out of the cell
+    overflow-wrap: anywhere;
+  }
+
+  // In the flow under the body, rather than over it, so that it can never cover the job name
   &__details {
-    position: absolute;
-    left: $cell-padding;
-    right: $cell-padding;
-    bottom: $cell-padding;
     display: flex;
     align-items: end;
     justify-content: space-between;
+    gap: 0.5em;
+    font-size: 0.8em;
+    // Build numbers and times are short: keep each on one line
+    text-wrap: nowrap;
   }
 
   .bm-cell-duration {

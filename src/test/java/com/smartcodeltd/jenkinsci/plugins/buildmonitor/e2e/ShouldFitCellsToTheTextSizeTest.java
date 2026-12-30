@@ -1,0 +1,105 @@
+package com.smartcodeltd.jenkinsci.plugins.buildmonitor.e2e;
+
+import static com.smartcodeltd.jenkinsci.plugins.buildmonitor.e2e.utils.BuildMonitorViewUtils.createBuildMonitorView;
+import static com.smartcodeltd.jenkinsci.plugins.buildmonitor.e2e.utils.FreeStyleProjectUtils.createFreeStyleProject;
+import static com.smartcodeltd.jenkinsci.plugins.buildmonitor.e2e.utils.PipelineJobUtils.createPipelineJob;
+import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.lessThan;
+
+import com.microsoft.playwright.Page;
+import com.microsoft.playwright.junit.UsePlaywright;
+import com.smartcodeltd.jenkinsci.plugins.buildmonitor.e2e.config.PlaywrightConfig;
+import com.smartcodeltd.jenkinsci.plugins.buildmonitor.e2e.pages.BuildMonitorViewPage;
+import hudson.model.Result;
+import java.util.stream.IntStream;
+import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.Issue;
+import org.jvnet.hudson.test.JenkinsRule;
+import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
+
+@WithJenkins
+@UsePlaywright(PlaywrightConfig.class)
+class ShouldFitCellsToTheTextSizeTest {
+
+    private static final String DOTTED_NAME = "MyOrganization.MyTeam.MyApplication.MyJob-with-dots";
+    private static final String HYPHENATED_NAME = "dependabot-npm_and_yarn-eslint-plugin-react-hooks-7.1.0";
+
+    @Test
+    @Issue("https://github.com/jenkinsci/build-monitor-plugin/issues/1214")
+    void cellsShrinkWithTheTextSize(Page p, JenkinsRule j) {
+        IntStream.rangeClosed(1, 8)
+                .forEach(i -> createFreeStyleProject(j, "job-" + i).run(Result.SUCCESS));
+        var large = createBuildMonitorView(j, "Large text")
+                .displayAllProjects()
+                .withMaximumColumns(4)
+                .withoutPagination();
+        var small = createBuildMonitorView(j, "Small text")
+                .displayAllProjects()
+                .withMaximumColumns(4)
+                .withTextScale(0.4)
+                .withoutPagination();
+
+        double largeHeight =
+                BuildMonitorViewPage.from(p, large).goTo().getJob("job-1").height();
+        double smallHeight =
+                BuildMonitorViewPage.from(p, small).goTo().getJob("job-1").height();
+
+        // less than half the height for 40% of the text size, rather than held at a fixed minimum
+        assertThat(smallHeight, lessThan(largeHeight / 2));
+    }
+
+    @Test
+    @Issue("https://github.com/jenkinsci/build-monitor-plugin/issues/1214")
+    void fitsMoreJobsOnAPageWithSmallerText(Page p, JenkinsRule j) {
+        IntStream.rangeClosed(1, 20)
+                .forEach(i -> createFreeStyleProject(j, "job-" + i).run(Result.SUCCESS));
+        var view = createBuildMonitorView(j, "Build Monitor")
+                .displayAllProjects()
+                .withMaximumColumns(4)
+                .withTextScale(0.4);
+
+        BuildMonitorViewPage.from(p, view)
+                .goTo()
+                .hasJobsCount(20)
+                .hasPageCount(1)
+                .hasNoPageControls();
+    }
+
+    @Test
+    @Issue({
+        "https://github.com/jenkinsci/build-monitor-plugin/issues/1178",
+        "https://github.com/jenkinsci/build-monitor-plugin/issues/1332"
+    })
+    void longJobNamesStayInsideTheirCellAndClearOfTheBuildDetails(Page p, JenkinsRule j) {
+        createFreeStyleProject(j, DOTTED_NAME).run(Result.SUCCESS);
+        createFreeStyleProject(j, HYPHENATED_NAME).run(Result.SUCCESS);
+        IntStream.rangeClosed(1, 2)
+                .forEach(i -> createFreeStyleProject(j, "job-" + i).run(Result.SUCCESS));
+        var view =
+                createBuildMonitorView(j, "Build Monitor").displayAllProjects().withMaximumColumns(4);
+
+        var page = BuildMonitorViewPage.from(p, view).goTo().hasJobsCount(4);
+
+        page.getJob(DOTTED_NAME).showsItsWholeNameClearOfTheBuildDetails();
+        page.getJob(HYPHENATED_NAME).showsItsWholeNameClearOfTheBuildDetails();
+    }
+
+    @Test
+    @Issue({
+        "https://github.com/jenkinsci/build-monitor-plugin/issues/1178",
+        "https://github.com/jenkinsci/build-monitor-plugin/issues/401"
+    })
+    void parallelStagesHaveRoomOfTheirOwn(Page p, JenkinsRule j) {
+        createPipelineJob(j, "parallel-pipeline", "parallelStagesWithLongNames.jenkinsfile")
+                .run();
+        IntStream.rangeClosed(1, 3)
+                .forEach(i -> createFreeStyleProject(j, "job-" + i).run(Result.SUCCESS));
+        var view =
+                createBuildMonitorView(j, "Build Monitor").displayAllProjects().withMaximumColumns(4);
+
+        BuildMonitorViewPage.from(p, view)
+                .goTo()
+                .getJob("parallel-pipeline")
+                .showsStageClearOfTheNameAndBuildDetails("windows: integration tests against mssql");
+    }
+}

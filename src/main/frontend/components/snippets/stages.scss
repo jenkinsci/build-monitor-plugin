@@ -1,0 +1,12 @@
+.bm-stages {
+  max-width: 100%;
+  font-size: 0.8em;
+  opacity: 0.85;
+  text-wrap: balance;
+  // Many parallel stages would otherwise push the job name out of the cell
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}

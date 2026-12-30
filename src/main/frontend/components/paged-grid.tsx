@@ -4,6 +4,7 @@ import { Job } from "../models/job.ts";
 import {
   getColumnCount,
   getMinimumCellHeight,
+  getRowCount,
   getRowsPerPage,
   paginateItems,
 } from "../utils/grid-pagination.ts";
@@ -36,6 +37,11 @@ function PagedGrid({
 
   const columnCount = getColumnCount(jobs.length, maximumNumberOfColumns);
   const rowsPerPage = getRowsPerPage({ viewportHeight, textSize });
+  const rowCount = getRowCount({
+    jobCount: jobs.length,
+    columns: columnCount,
+    rowsPerPage,
+  });
 
   // Without pagination every job goes on a single, vertically scrolled page
   const pages = useMemo(
@@ -144,10 +150,10 @@ function PagedGrid({
                 className="bm-grid"
                 style={{
                   fontSize: textSize + "rem",
-                  gridTemplateColumns: "1fr ".repeat(columnCount),
+                  gridTemplateColumns: "minmax(0, 1fr) ".repeat(columnCount),
                   ...(paginated
                     ? {
-                        gridTemplateRows: "minmax(0, 1fr) ".repeat(rowsPerPage),
+                        gridTemplateRows: "minmax(0, 1fr) ".repeat(rowCount),
                       }
                     : {
                         gridAutoRows: `minmax(${getMinimumCellHeight(textSize)}px, auto)`,

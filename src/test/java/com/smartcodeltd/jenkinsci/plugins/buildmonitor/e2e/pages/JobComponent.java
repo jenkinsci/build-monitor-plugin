@@ -38,6 +38,66 @@ public class JobComponent {
         return this;
     }
 
+    public double height() {
+        return component.boundingBox().height;
+    }
+
+    public JobComponent showsItsWholeNameClearOfTheBuildDetails() {
+        String problem = (String) component.evaluate("cell => {"
+                + "  const c = cell.getBoundingClientRect();"
+                + "  const name = cell.querySelector('h2 span').getBoundingClientRect();"
+                + "  const details = cell.querySelector('.bm-cell__details').getBoundingClientRect();"
+                + "  if (name.left < c.left - 0.5 || name.right > c.right + 0.5) {"
+                + "    return 'the name runs out of the cell: name ' + name.left + '..' + name.right"
+                + "      + ', cell ' + c.left + '..' + c.right;"
+                + "  }"
+                + "  if (name.bottom > details.top + 0.5) {"
+                + "    return 'the build details cover the name: name ends at ' + name.bottom"
+                + "      + ', details start at ' + details.top;"
+                + "  }"
+                + "  return '';"
+                + "}");
+
+        if (!problem.isEmpty()) {
+            throw new AssertionError("Expected the whole job name to be readable, but " + problem);
+        }
+
+        return this;
+    }
+
+    public JobComponent showsStageClearOfTheNameAndBuildDetails(String stage) {
+        Locator stages = component.getByText(stage, new Locator.GetByTextOptions().setExact(false));
+        assertThat(stages.first()).isVisible();
+
+        String problem = (String) stages.first()
+                .evaluate("stages => {"
+                        + "  const cell = stages.closest('.bm-cell');"
+                        + "  const c = cell.getBoundingClientRect();"
+                        + "  const s = stages.getBoundingClientRect();"
+                        + "  const name = cell.querySelector('h2 span').getBoundingClientRect();"
+                        + "  const numberLink = cell.querySelector('.bm-cell__details a');"
+                        + "  const number = numberLink.getBoundingClientRect();"
+                        + "  const overlaps = (a, b) => a.left < b.right && b.left < a.right"
+                        + "    && a.top < b.bottom && b.top < a.bottom;"
+                        + "  if (s.left < c.left - 0.5 || s.right > c.right + 0.5 || s.bottom > c.bottom + 0.5) {"
+                        + "    return 'the stages run out of the cell';"
+                        + "  }"
+                        + "  if (overlaps(s, name)) {"
+                        + "    return 'the stages cover the job name';"
+                        + "  }"
+                        + "  if (stages.contains(numberLink) || overlaps(s, number)) {"
+                        + "    return 'the stages are squeezed in beside the build number';"
+                        + "  }"
+                        + "  return '';"
+                        + "}");
+
+        if (!problem.isEmpty()) {
+            throw new AssertionError("Expected the stages to have room of their own, but " + problem);
+        }
+
+        return this;
+    }
+
     public JobComponent hasDescription(String badgeName) {
         Locator description = component.getByText(badgeName);
         assertThat(description).isVisible();

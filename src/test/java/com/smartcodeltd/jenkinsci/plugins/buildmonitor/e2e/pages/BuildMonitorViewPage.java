@@ -35,7 +35,7 @@ public class BuildMonitorViewPage extends JenkinsPage<BuildMonitorViewPage> {
     public JobComponent getJob(String jobName) {
         Locator job = page.locator(".bm-cell h2")
                 .getByText(jobName)
-                .locator("xpath=ancestor::*[contains(@class, 'bm-cell')]");
+                .locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' bm-cell ')]");
         return JobComponent.from(job);
     }
 

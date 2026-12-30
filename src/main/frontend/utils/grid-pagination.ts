@@ -1,7 +1,8 @@
 const BASE_CELL_HEIGHT_PX = 208;
 const ROW_GAP_ALLOWANCE_PX = 16;
-const MAXIMUM_ROWS_PER_PAGE = 4;
-const MINIMUM_CELL_HEIGHT_PX = 160;
+// Only stops a cell from collapsing at the very smallest text sizes, the text
+// size is what decides how tall a cell is
+const MINIMUM_CELL_HEIGHT_PX = 32;
 
 interface RowsPerPageOptions {
   viewportHeight: number;
@@ -24,8 +25,9 @@ export function getColumnCount(
 }
 
 /**
- * The shortest a cell may be at the given text size. Pagination uses it to work
- * out how many rows fit on a page; the scrolling layout uses it as the row height.
+ * The shortest a cell may be at the given text size, in proportion to it, so that
+ * smaller text gives smaller cells. Pagination uses it to work out how many rows
+ * fit on a page; the scrolling layout uses it as the row height.
  */
 export function getMinimumCellHeight(textSize: number) {
   const safeTextSize = Number.isFinite(textSize) ? Math.max(0.1, textSize) : 1;
@@ -48,14 +50,30 @@ export function getRowsPerPage({
 
   return Math.max(
     1,
-    Math.min(
-      MAXIMUM_ROWS_PER_PAGE,
-      Math.floor(
-        (viewportHeight + ROW_GAP_ALLOWANCE_PX) /
-          (minimumCellHeight + ROW_GAP_ALLOWANCE_PX),
-      ),
+    Math.floor(
+      (viewportHeight + ROW_GAP_ALLOWANCE_PX) /
+        (minimumCellHeight + ROW_GAP_ALLOWANCE_PX),
     ),
   );
+}
+
+/**
+ * How many rows a page lays out. When every job fits on one page, only the rows
+ * it needs, so that they share the whole screen; otherwise every page has the
+ * same rows, so that cells are the same size on each page.
+ */
+export function getRowCount({
+  jobCount,
+  columns,
+  rowsPerPage,
+}: {
+  jobCount: number;
+  columns: number;
+  rowsPerPage: number;
+}) {
+  const rowsNeeded = Math.ceil(jobCount / Math.max(1, columns));
+
+  return Math.max(1, Math.min(rowsPerPage, rowsNeeded));
 }
 
 export function paginateItems<T>(
