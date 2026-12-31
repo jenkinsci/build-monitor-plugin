@@ -6,7 +6,6 @@ import hudson.model.Descriptor;
 import hudson.model.Job;
 import java.io.Serializable;
 import java.util.Comparator;
-import java.util.List;
 import org.kohsuke.stapler.DataBoundConstructor;
 
 public class ByEstimatedDuration extends BaseOrder implements Comparator<Job<?, ?>>, Serializable {
@@ -16,28 +15,24 @@ public class ByEstimatedDuration extends BaseOrder implements Comparator<Job<?, 
 
     @Override
     public int compare(Job<?, ?> a, Job<?, ?> b) {
-        return compareEstimatedDuration((AbstractProject<?, ?>) a, (AbstractProject<?, ?>) b);
+        return Long.compare(getTotalEstimatedDuration(a), getTotalEstimatedDuration(b));
     }
 
     /**
-     * Returns a sum of the estimated duration for a project and all upstream projects
+     * Returns the estimated duration of a job, plus that of all its upstream projects.
+     * Only an {@link AbstractProject} has upstream projects, other jobs such as pipelines count on their own.
      *
      * @return time
      */
-    private long getTotalEstimatedDuration(AbstractProject<?, ?> project) {
-        long time = project.getEstimatedDuration();
+    private long getTotalEstimatedDuration(Job<?, ?> job) {
+        long time = job.getEstimatedDuration();
 
-        if (!project.getUpstreamProjects().isEmpty()) {
-            List<AbstractProject> upStreamProjects = project.getUpstreamProjects();
-            for (AbstractProject upStreamProject : upStreamProjects) {
-                time += getTotalEstimatedDuration((AbstractProject<?, ?>) upStreamProject);
+        if (job instanceof AbstractProject<?, ?> project) {
+            for (AbstractProject<?, ?> upstreamProject : project.getUpstreamProjects()) {
+                time += getTotalEstimatedDuration(upstreamProject);
             }
         }
         return time;
-    }
-
-    private int compareEstimatedDuration(AbstractProject<?, ?> a, AbstractProject<?, ?> b) {
-        return Long.compare(getTotalEstimatedDuration(a), getTotalEstimatedDuration(b));
     }
 
     @Extension
