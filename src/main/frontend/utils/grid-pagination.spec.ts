@@ -1,10 +1,34 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  getEffectiveTextSize,
   getMinimumCellHeight,
   getRowCount,
   getRowsPerPage,
 } from "./grid-pagination.ts";
+
+describe("getEffectiveTextSize", () => {
+  it("keeps the chosen text size when the columns are wide enough", () => {
+    expect(
+      getEffectiveTextSize({ textSize: 1, columns: 4, gridWidth: 1440 }),
+    ).toBe(1);
+    expect(
+      getEffectiveTextSize({ textSize: 0.4, columns: 8, gridWidth: 1440 }),
+    ).toBe(0.4);
+  });
+
+  it("shrinks the text to fit narrow columns", () => {
+    expect(
+      getEffectiveTextSize({ textSize: 1, columns: 12, gridWidth: 1920 }),
+    ).toBeCloseTo(0.645, 3);
+  });
+
+  it("keeps the chosen text size until the width is known", () => {
+    expect(
+      getEffectiveTextSize({ textSize: 1, columns: 12, gridWidth: 0 }),
+    ).toBe(1);
+  });
+});
 
 describe("getMinimumCellHeight", () => {
   it("keeps the height at the default text size", () => {

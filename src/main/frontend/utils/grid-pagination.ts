@@ -3,6 +3,10 @@ const ROW_GAP_ALLOWANCE_PX = 16;
 // Only stops a cell from collapsing at the very smallest text sizes, the text
 // size is what decides how tall a cell is
 const MINIMUM_CELL_HEIGHT_PX = 32;
+// The widest the text may be for the width of a column: a column this many rem
+// wide takes text size 1, so that a long word still fits in a narrow column
+const COLUMN_WIDTH_PER_TEXT_SIZE_REM = 15.5;
+const REM_PX = 16;
 
 interface RowsPerPageOptions {
   viewportHeight: number;
@@ -22,6 +26,29 @@ export function getColumnCount(
     : 1;
 
   return Math.min(jobCount, safeMaximumColumns);
+}
+
+/**
+ * The text size the grid is drawn at: the one chosen, unless the columns are too
+ * narrow for it, in which case the text, and the cells with it, shrink to fit
+ * their width rather than names breaking every few letters.
+ */
+export function getEffectiveTextSize({
+  textSize,
+  columns,
+  gridWidth,
+}: {
+  textSize: number;
+  columns: number;
+  gridWidth: number;
+}) {
+  if (gridWidth <= 0 || columns <= 0) {
+    return textSize;
+  }
+
+  const columnWidthRem = gridWidth / columns / REM_PX;
+
+  return Math.min(textSize, columnWidthRem / COLUMN_WIDTH_PER_TEXT_SIZE_REM);
 }
 
 /**

@@ -133,9 +133,12 @@ $cell-padding: 0.65em;
     display: flex;
     flex-direction: column;
     align-items: center;
-    justify-content: center;
+    // safe: when there is more than fits, keep the start of the name in view
+    justify-content: safe center;
     gap: 0.75em;
     min-height: 0;
+    // and clip the rest above the details, rather than running over them
+    overflow: hidden;
     // Long names wrap anywhere, not only at hyphens, rather than running out of the cell
     overflow-wrap: anywhere;
   }
@@ -143,11 +146,13 @@ $cell-padding: 0.65em;
   // In the flow under the body, rather than over it, so that it can never cover the job name
   &__details {
     display: flex;
+    flex-wrap: wrap;
     align-items: end;
     justify-content: space-between;
-    gap: 0.5em;
+    gap: 0.25em 0.5em;
     font-size: 0.8em;
-    // Build numbers and times are short: keep each on one line
+    // Keep each of the build number and time on one line; when the cell is too
+    // narrow for both, the time moves under the build number
     text-wrap: nowrap;
   }
 

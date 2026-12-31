@@ -85,6 +85,38 @@ class ShouldFitCellsToTheTextSizeTest {
     }
 
     @Test
+    @Issue("https://github.com/jenkinsci/build-monitor-plugin/issues/1281")
+    void fitsMoreRowsOnAPageWhenThereAreManyColumns(Page p, JenkinsRule j) {
+        IntStream.rangeClosed(1, 36)
+                .forEach(i -> createFreeStyleProject(j, "job-" + i).run(Result.SUCCESS));
+        var view =
+                createBuildMonitorView(j, "Build Monitor").displayAllProjects().withMaximumColumns(12);
+
+        // the text shrinks to fit 12 columns, so the 3 rows these jobs need fit on one page
+        BuildMonitorViewPage.from(p, view)
+                .goTo()
+                .hasJobsCount(36)
+                .hasPageCount(1)
+                .hasNoPageControls();
+    }
+
+    @Test
+    @Issue("https://github.com/jenkinsci/build-monitor-plugin/issues/1178")
+    void longJobNamesFitNarrowColumns(Page p, JenkinsRule j) {
+        createFreeStyleProject(j, DOTTED_NAME).run(Result.SUCCESS);
+        createFreeStyleProject(j, HYPHENATED_NAME).run(Result.SUCCESS);
+        IntStream.rangeClosed(1, 10)
+                .forEach(i -> createFreeStyleProject(j, "job-" + i).run(Result.SUCCESS));
+        var view =
+                createBuildMonitorView(j, "Build Monitor").displayAllProjects().withMaximumColumns(12);
+
+        var page = BuildMonitorViewPage.from(p, view).goTo().hasJobsCount(12);
+
+        page.getJob(DOTTED_NAME).showsItsWholeNameClearOfTheBuildDetails();
+        page.getJob(HYPHENATED_NAME).showsItsWholeNameClearOfTheBuildDetails();
+    }
+
+    @Test
     @Issue({
         "https://github.com/jenkinsci/build-monitor-plugin/issues/1178",
         "https://github.com/jenkinsci/build-monitor-plugin/issues/401"

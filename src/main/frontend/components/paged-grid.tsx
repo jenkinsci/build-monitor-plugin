@@ -3,6 +3,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Job } from "../models/job.ts";
 import {
   getColumnCount,
+  getEffectiveTextSize,
   getMinimumCellHeight,
   getRowCount,
   getRowsPerPage,
@@ -36,7 +37,15 @@ function PagedGrid({
   const [currentPage, setCurrentPage] = useState(0);
 
   const columnCount = getColumnCount(jobs.length, maximumNumberOfColumns);
-  const rowsPerPage = getRowsPerPage({ viewportHeight, textSize });
+  const effectiveTextSize = getEffectiveTextSize({
+    textSize,
+    columns: columnCount,
+    gridWidth: viewportWidth,
+  });
+  const rowsPerPage = getRowsPerPage({
+    viewportHeight,
+    textSize: effectiveTextSize,
+  });
   const rowCount = getRowCount({
     jobCount: jobs.length,
     columns: columnCount,
@@ -149,14 +158,14 @@ function PagedGrid({
               <div
                 className="bm-grid"
                 style={{
-                  fontSize: textSize + "rem",
+                  fontSize: effectiveTextSize + "rem",
                   gridTemplateColumns: "minmax(0, 1fr) ".repeat(columnCount),
                   ...(paginated
                     ? {
                         gridTemplateRows: "minmax(0, 1fr) ".repeat(rowCount),
                       }
                     : {
-                        gridAutoRows: `minmax(${getMinimumCellHeight(textSize)}px, auto)`,
+                        gridAutoRows: `minmax(${getMinimumCellHeight(effectiveTextSize)}px, auto)`,
                       }),
                 }}
               >
