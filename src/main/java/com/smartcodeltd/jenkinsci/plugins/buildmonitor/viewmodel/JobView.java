@@ -60,6 +60,14 @@ public class JobView {
         return relative.name();
     }
 
+    public String folderName() {
+        return relative.folderName();
+    }
+
+    public String displayName() {
+        return job.getDisplayName();
+    }
+
     public String url() {
         return relative.url();
     }

@@ -1,0 +1,11 @@
+stage('Test') {
+    parallel 'linux: integration tests against postgres': {
+        stage('linux: integration tests against postgres') { sleep 50 }
+    }, 'windows: integration tests against mssql': {
+        stage('windows: integration tests against mssql') { sleep 50 }
+    }, 'macos: unit tests': {
+        stage('macos: unit tests') { sleep 50 }
+    }, 'docs: build and publish documentation site': {
+        stage('docs: build and publish documentation site') { sleep 50 }
+    }
+}

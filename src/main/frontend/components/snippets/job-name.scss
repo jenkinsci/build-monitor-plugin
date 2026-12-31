@@ -1,0 +1,63 @@
+.bm-job-name {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  // As wide as the cell, whatever the length of the name, so that the folders wrap the same way
+  // however many lines of the name are shown
+  align-self: stretch;
+  margin: 0;
+  // Clamped, rather than squeezed by the other contents of the cell
+  flex-shrink: 0;
+
+  &__folders {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    column-gap: 0.3em;
+    max-width: 100%;
+    // FOLDERS_GAP_EM in job-name.tsx
+    margin-block-end: 0.2em;
+    font-size: 0.75em;
+    font-weight: 450;
+    opacity: 0.8;
+
+    &--hidden {
+      height: 0;
+      margin: 0;
+      overflow: hidden;
+    }
+  }
+
+  &__folder {
+    display: flex;
+    gap: 0.3em;
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  &__folder-name {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__separator {
+    flex: none;
+  }
+
+  &__name {
+    max-width: 100%;
+    font-size: 1.25em;
+    font-weight: 550;
+    line-height: 1.15;
+    text-wrap: balance;
+    color: var(
+      --bm-contrast,
+      color-mix(in srgb, var(--bm-cell-color), var(--text-color))
+    );
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}

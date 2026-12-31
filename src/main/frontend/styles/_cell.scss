@@ -1,18 +1,18 @@
-$cell-padding: 1rem;
+// In em, so that the space around the text grows and shrinks with the text size
+$cell-padding: 0.65em;
 
 .bm-cell {
   position: relative;
   display: flex;
-  align-items: center;
-  justify-content: center;
   flex-direction: column;
-  gap: 0.75em;
+  gap: 0.25em;
+  min-width: 0;
   border: none;
   appearance: none;
   background: none;
   cursor: pointer;
   text-decoration: none !important;
-  border-radius: 1rem;
+  border-radius: min(1rem, #{$cell-padding});
   font-size: 1.5em;
   font-weight: 450 !important;
   padding: $cell-padding;
@@ -41,10 +41,6 @@ $cell-padding: 1rem;
     font-size: inherit;
     color: inherit;
     text-box: trim-both;
-  }
-
-  h2 {
-    margin: 0;
   }
 
   &::after {
@@ -126,14 +122,42 @@ $cell-padding: 1rem;
     z-index: 10;
   }
 
-  &__details {
-    position: absolute;
-    left: $cell-padding;
-    right: $cell-padding;
-    bottom: $cell-padding;
+  // The job name and what happened to its build, centred in the space left above the details
+  &__body {
+    flex: 1 1 auto;
     display: flex;
+    flex-direction: column;
+    align-items: center;
+    // safe: when there is more than fits, keep the start of the name in view
+    justify-content: safe center;
+    gap: 0.4em;
+    min-height: 0;
+    // and clip the rest above the details, rather than running over them
+    overflow: hidden;
+    // Long names wrap anywhere, not only at hyphens, rather than running out of the cell
+    overflow-wrap: anywhere;
+  }
+
+  // In the flow under the body, rather than over it, so that it can never cover the job name
+  &__details {
+    display: flex;
+    flex-wrap: wrap;
     align-items: end;
     justify-content: space-between;
+    gap: 0.25em 0.5em;
+    font-size: 0.8em;
+    // Keep each of the build number and time on one line; when the cell is too
+    // narrow for both, the time moves under the build number
+    text-wrap: nowrap;
+
+    // and a build name too long for a line, such as "Software - #8, branch hotfix-…",
+    // ends in an ellipsis rather than running out of the cell
+    & > * {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
   .bm-cell-duration {
