@@ -2,6 +2,7 @@ package com.smartcodeltd.jenkinsci.plugins.buildmonitor.facade;
 
 import com.smartcodeltd.jenkinsci.plugins.buildmonitor.BuildMonitorView;
 import hudson.Functions;
+import hudson.model.Item;
 import hudson.model.ItemGroup;
 import hudson.model.Job;
 import hudson.model.View;
@@ -17,7 +18,26 @@ public class RelativeLocation {
     }
 
     public String name() {
-        ItemGroup ig = null;
+        return Functions.getRelativeDisplayNameFrom(job, viewItemGroup());
+    }
+
+    /**
+     * The folders the job is in, relative to the view, such as "jenkinsci » slack-plugin" for a branch of a
+     * multibranch project in an organisation folder. Empty when the job is not in a folder below the view.
+     */
+    public String folderName() {
+        ItemGroup<?> viewItemGroup = viewItemGroup();
+        ItemGroup<?> parent = job.getParent();
+
+        if (parent == viewItemGroup || !(parent instanceof Item folder)) {
+            return "";
+        }
+
+        return Functions.getRelativeDisplayNameFrom(folder, viewItemGroup);
+    }
+
+    private ItemGroup<?> viewItemGroup() {
+        ItemGroup<?> ig = null;
 
         StaplerRequest2 request = Stapler.getCurrentRequest2();
         for (Ancestor a : request.getAncestors()) {
@@ -26,7 +46,7 @@ public class RelativeLocation {
             }
         }
 
-        return Functions.getRelativeDisplayNameFrom(job, ig);
+        return ig;
     }
 
     public String url() {

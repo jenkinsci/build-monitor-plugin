@@ -13,6 +13,7 @@ import com.smartcodeltd.jenkinsci.plugins.buildmonitor.e2e.pages.BuildMonitorVie
 import hudson.model.Result;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
+import org.jvnet.hudson.test.FailureBuilder;
 import org.jvnet.hudson.test.Issue;
 import org.jvnet.hudson.test.JenkinsRule;
 import org.jvnet.hudson.test.junit.jupiter.WithJenkins;
@@ -88,7 +89,7 @@ class ShouldFitCellsToTheTextSizeTest {
 
     @Test
     @Issue("https://github.com/jenkinsci/build-monitor-plugin/issues/1178")
-    void namesTooLongForTheCellEndAfterTwoLinesWithTheFullNameOnHover(Page p, JenkinsRule j) {
+    void namesTooLongForTheCellEndInAnEllipsisWithTheFullNameOnHover(Page p, JenkinsRule j) {
         createFreeStyleProject(j, LONG_NAME).run(Result.SUCCESS);
         IntStream.rangeClosed(1, 23)
                 .forEach(i -> createFreeStyleProject(j, "job-" + i).run(Result.SUCCESS));
@@ -98,8 +99,28 @@ class ShouldFitCellsToTheTextSizeTest {
         BuildMonitorViewPage.from(p, view)
                 .goTo()
                 .getJob(LONG_NAME)
-                .showsItsNameShortenedToTwoLines(LONG_NAME)
+                .showsItsNameShortened(LONG_NAME)
                 .showsItsNameClearOfTheBuildDetails();
+    }
+
+    @Test
+    @Issue("https://github.com/jenkinsci/build-monitor-plugin/issues/1280")
+    void longBuildNamesStayInsideTheirCellAndClearOfTheHeadline(Page p, JenkinsRule j) throws Exception {
+        var job = createFreeStyleProject(j, "hotfix").addTask(new FailureBuilder());
+        for (int i = 1; i <= 3; i++) {
+            job.run(Result.FAILURE)
+                    .setDisplayName("Control-Software - #" + i + ", branch hotfix-add_more_debug_statements");
+        }
+        IntStream.rangeClosed(1, 3)
+                .forEach(i -> createFreeStyleProject(j, "job-" + i).run(Result.SUCCESS));
+        var view =
+                createBuildMonitorView(j, "Build Monitor").displayAllProjects().withMaximumColumns(4);
+
+        BuildMonitorViewPage.from(p, view)
+                .goTo()
+                .getJob("hotfix")
+                .hasHeadline("3 builds have failed")
+                .showsItsBuildDetailsInsideTheCellAndClearOfTheHeadline();
     }
 
     @Test

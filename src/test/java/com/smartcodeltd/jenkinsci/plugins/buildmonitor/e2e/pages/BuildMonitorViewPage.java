@@ -33,16 +33,17 @@ public class BuildMonitorViewPage extends JenkinsPage<BuildMonitorViewPage> {
     }
 
     public JobComponent getJob(String jobName) {
-        Locator job = page.locator(".bm-cell h2")
-                .getByText(jobName)
-                .locator("xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' bm-cell ')]");
-        return JobComponent.from(job);
+        return JobComponent.from(page.locator(".bm-cell").filter(new Locator.FilterOptions().setHas(nameOf(jobName))));
     }
 
     public BuildMonitorViewPage hasJob(String jobName) {
-        Locator link = page.locator(".bm-cell h2").getByText(jobName);
-        assertThat(link).isVisible();
+        assertThat(nameOf(jobName)).isVisible();
         return this;
+    }
+
+    // The full name of a job in a folder, such as "Search Services » Librarian", is the title of its heading
+    private Locator nameOf(String jobName) {
+        return page.locator("h2").and(page.getByTitle(jobName, new Page.GetByTitleOptions().setExact(true)));
     }
 
     public BuildMonitorViewPage hasNoJobs() {

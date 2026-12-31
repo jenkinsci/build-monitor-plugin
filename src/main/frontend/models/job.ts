@@ -1,5 +1,7 @@
 export interface Job {
   name: string;
+  folderName: string;
+  displayName: string;
   url: string;
   status: JobStatus;
   disabled: boolean;

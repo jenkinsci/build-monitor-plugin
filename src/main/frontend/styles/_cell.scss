@@ -43,20 +43,6 @@ $cell-padding: 0.65em;
     text-box: trim-both;
   }
 
-  h2 {
-    margin: 0;
-    text-wrap: balance;
-    // A name too long for the cell ends in an ellipsis after two lines,
-    // rather than being cut off partway through a line. The full name is in its title.
-    display: -webkit-box;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-    line-clamp: 2;
-    overflow: hidden;
-    // Clamped, rather than squeezed by the other contents of the body
-    flex-shrink: 0;
-  }
-
   &::after {
     content: "";
     position: absolute;
@@ -163,6 +149,15 @@ $cell-padding: 0.65em;
     // Keep each of the build number and time on one line; when the cell is too
     // narrow for both, the time moves under the build number
     text-wrap: nowrap;
+
+    // and a build name too long for a line, such as "Software - #8, branch hotfix-…",
+    // ends in an ellipsis rather than running out of the cell
+    & > * {
+      min-width: 0;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
   }
 
   .bm-cell-duration {
