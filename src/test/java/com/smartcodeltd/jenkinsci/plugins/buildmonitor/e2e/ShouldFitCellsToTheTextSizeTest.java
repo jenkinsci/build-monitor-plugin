@@ -23,6 +23,8 @@ class ShouldFitCellsToTheTextSizeTest {
 
     private static final String DOTTED_NAME = "MyOrganization.MyTeam.MyApplication.MyJob-with-dots";
     private static final String HYPHENATED_NAME = "dependabot-npm_and_yarn-eslint-plugin-react-hooks-7.1.0";
+    private static final String LONG_NAME =
+            "MyOrganization.MyTeam.MyApplication.integration-tests-against-every-supported-database";
 
     @Test
     @Issue("https://github.com/jenkinsci/build-monitor-plugin/issues/1214")
@@ -80,8 +82,24 @@ class ShouldFitCellsToTheTextSizeTest {
 
         var page = BuildMonitorViewPage.from(p, view).goTo().hasJobsCount(4);
 
-        page.getJob(DOTTED_NAME).showsItsWholeNameClearOfTheBuildDetails();
-        page.getJob(HYPHENATED_NAME).showsItsWholeNameClearOfTheBuildDetails();
+        page.getJob(DOTTED_NAME).showsItsNameClearOfTheBuildDetails();
+        page.getJob(HYPHENATED_NAME).showsItsNameClearOfTheBuildDetails();
+    }
+
+    @Test
+    @Issue("https://github.com/jenkinsci/build-monitor-plugin/issues/1178")
+    void namesTooLongForTheCellEndAfterTwoLinesWithTheFullNameOnHover(Page p, JenkinsRule j) {
+        createFreeStyleProject(j, LONG_NAME).run(Result.SUCCESS);
+        IntStream.rangeClosed(1, 23)
+                .forEach(i -> createFreeStyleProject(j, "job-" + i).run(Result.SUCCESS));
+        var view =
+                createBuildMonitorView(j, "Build Monitor").displayAllProjects().withMaximumColumns(6);
+
+        BuildMonitorViewPage.from(p, view)
+                .goTo()
+                .getJob(LONG_NAME)
+                .showsItsNameShortenedToTwoLines(LONG_NAME)
+                .showsItsNameClearOfTheBuildDetails();
     }
 
     @Test
@@ -112,8 +130,8 @@ class ShouldFitCellsToTheTextSizeTest {
 
         var page = BuildMonitorViewPage.from(p, view).goTo().hasJobsCount(12);
 
-        page.getJob(DOTTED_NAME).showsItsWholeNameClearOfTheBuildDetails();
-        page.getJob(HYPHENATED_NAME).showsItsWholeNameClearOfTheBuildDetails();
+        page.getJob(DOTTED_NAME).showsItsNameClearOfTheBuildDetails();
+        page.getJob(HYPHENATED_NAME).showsItsNameClearOfTheBuildDetails();
     }
 
     @Test

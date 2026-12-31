@@ -32,11 +32,11 @@ describe("getEffectiveTextSize", () => {
 
 describe("getMinimumCellHeight", () => {
   it("keeps the height at the default text size", () => {
-    expect(getMinimumCellHeight(1)).toBe(208);
+    expect(getMinimumCellHeight(1)).toBe(160);
   });
 
   it("shrinks cells in proportion to smaller text", () => {
-    expect(getMinimumCellHeight(0.4)).toBe(83);
+    expect(getMinimumCellHeight(0.4)).toBe(64);
     expect(getMinimumCellHeight(0.5)).toBe(getMinimumCellHeight(1) / 2);
   });
 
@@ -51,7 +51,11 @@ describe("getRowsPerPage", () => {
   });
 
   it("fits more rows on a page when the text is smaller", () => {
-    expect(getRowsPerPage({ viewportHeight: 1000, textSize: 0.4 })).toBe(10);
+    expect(getRowsPerPage({ viewportHeight: 1000, textSize: 0.4 })).toBe(12);
+  });
+
+  it("fits five rows of the default size on a 1080p screen", () => {
+    expect(getRowsPerPage({ viewportHeight: 900, textSize: 1 })).toBe(5);
   });
 
   it("always has at least one row", () => {

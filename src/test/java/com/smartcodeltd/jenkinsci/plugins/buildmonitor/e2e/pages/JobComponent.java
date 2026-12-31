@@ -42,11 +42,12 @@ public class JobComponent {
         return component.boundingBox().height;
     }
 
-    public JobComponent showsItsWholeNameClearOfTheBuildDetails() {
+    public JobComponent showsItsNameClearOfTheBuildDetails() {
         String problem = (String) component.evaluate("""
                 cell => {
                   const c = cell.getBoundingClientRect();
-                  const name = cell.querySelector('h2 span').getBoundingClientRect();
+                  const name = cell.querySelector('h2').getBoundingClientRect();
+                  const body = cell.querySelector('.bm-cell__body').getBoundingClientRect();
                   const details = cell.querySelector('.bm-cell__details').getBoundingClientRect();
                   if (name.left < c.left - 0.5 || name.right > c.right + 0.5) {
                     return 'the name runs out of the cell: name ' + name.left + '..' + name.right
@@ -56,12 +57,42 @@ public class JobComponent {
                     return 'the build details cover the name: name ends at ' + name.bottom
                       + ', details start at ' + details.top;
                   }
+                  if (name.top < body.top - 0.5 || name.bottom > body.bottom + 0.5) {
+                    return 'the name is cut off partway through a line: name ' + name.top + '..' + name.bottom
+                      + ', room for it ' + body.top + '..' + body.bottom;
+                  }
                   return '';
                 }
                 """);
 
         if (!problem.isEmpty()) {
-            throw new AssertionError("Expected the whole job name to be readable, but " + problem);
+            throw new AssertionError("Expected the job name to be readable, but " + problem);
+        }
+
+        return this;
+    }
+
+    public JobComponent showsItsNameShortenedToTwoLines(String fullName) {
+        assertThat(component.locator("h2")).hasAttribute("title", fullName);
+
+        String problem = (String) component.evaluate("""
+                cell => {
+                  const name = cell.querySelector('h2');
+                  const bottom = name.getBoundingClientRect().bottom;
+                  const lines = [...name.querySelector('span').getClientRects()];
+                  const shown = lines.filter(line => line.top < bottom - 0.5).length;
+                  if (lines.length <= 2) {
+                    return 'the name fits in ' + lines.length + ' lines, so it was not shortened';
+                  }
+                  if (shown > 2) {
+                    return shown + ' of its ' + lines.length + ' lines are shown';
+                  }
+                  return '';
+                }
+                """);
+
+        if (!problem.isEmpty()) {
+            throw new AssertionError("Expected the job name to be shortened to two lines, but " + problem);
         }
 
         return this;
@@ -76,7 +107,7 @@ public class JobComponent {
                   const cell = stages.closest('.bm-cell');
                   const c = cell.getBoundingClientRect();
                   const s = stages.getBoundingClientRect();
-                  const name = cell.querySelector('h2 span').getBoundingClientRect();
+                  const name = cell.querySelector('h2').getBoundingClientRect();
                   const numberLink = cell.querySelector('.bm-cell__details a');
                   const number = numberLink.getBoundingClientRect();
                   const overlaps = (a, b) => a.left < b.right && b.left < a.right

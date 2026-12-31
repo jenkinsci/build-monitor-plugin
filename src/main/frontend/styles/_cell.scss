@@ -5,7 +5,7 @@ $cell-padding: 0.65em;
   position: relative;
   display: flex;
   flex-direction: column;
-  gap: 0.5em;
+  gap: 0.25em;
   min-width: 0;
   border: none;
   appearance: none;
@@ -46,6 +46,15 @@ $cell-padding: 0.65em;
   h2 {
     margin: 0;
     text-wrap: balance;
+    // A name too long for the cell ends in an ellipsis after two lines,
+    // rather than being cut off partway through a line. The full name is in its title.
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+    // Clamped, rather than squeezed by the other contents of the body
+    flex-shrink: 0;
   }
 
   &::after {
@@ -135,7 +144,7 @@ $cell-padding: 0.65em;
     align-items: center;
     // safe: when there is more than fits, keep the start of the name in view
     justify-content: safe center;
-    gap: 0.75em;
+    gap: 0.4em;
     min-height: 0;
     // and clip the rest above the details, rather than running over them
     overflow: hidden;

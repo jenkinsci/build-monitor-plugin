@@ -29,7 +29,7 @@ function Cell({ job }: { job: Job }) {
       />
 
       <div className={"bm-cell__body"}>
-        <h2>
+        <h2 title={job.name}>
           <Label
             text={job.name}
             style={{

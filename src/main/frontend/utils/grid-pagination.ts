@@ -1,4 +1,5 @@
-const BASE_CELL_HEIGHT_PX = 208;
+// Room for a job's name, a headline and the build details at text size 1
+const BASE_CELL_HEIGHT_PX = 160;
 const ROW_GAP_ALLOWANCE_PX = 16;
 // Only stops a cell from collapsing at the very smallest text sizes, the text
 // size is what decides how tall a cell is
